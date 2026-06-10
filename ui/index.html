@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Household Cryptid Field Guide</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="book">
+      <section class="page page--left">
+        <h1>Household Cryptid Field Guide</h1>
+        <p class="subtitle">Photograph any object to reveal its secret tenant.</p>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="photo" accept="image/*" capture="environment" hidden />
+          <span id="dropzone-label">Tap to photograph or upload</span>
+          <img id="preview" alt="" hidden />
+        </label>
+        <button id="reveal" disabled>Reveal the spirit</button>
+        <p class="status" id="status"></p>
+      </section>
+
+      <section class="page page--right">
+        <div id="card-slot" class="card-slot">
+          <p class="placeholder">Your field-guide entry will appear here.</p>
+        </div>
+      </section>
+    </main>
+
+    <section class="bestiary">
+      <h2>Your Bestiary</h2>
+      <div id="bestiary-grid" class="grid"></div>
+    </section>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+gradio>=5.0
+spaces
+transformers
+torch
+accelerate
+pillow
+httpx
+huggingface_hub
+timm
+sentencepiece

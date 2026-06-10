@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Models / caches
+.cache/
+*.safetensors
+*.bin
+
+# Generated artifacts
+data/style_refs/*.png
+out/
+*.log
+
+# OS
+.DS_Store
+CLAUDE.md
