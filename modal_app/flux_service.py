@@ -6,8 +6,9 @@ Then put the printed endpoint URL into the Space secret MODAL_FLUX_URL.
 `scaledown_window=300` keeps a container warm through demo/judging bursts —
 hit the endpoint once right before recording the demo to dodge cold starts.
 
-NOTE: verify the exact FLUX.2 Klein repo id and pipeline class against the
-model card. Distilled "Klein" variants are few-step (great for demo latency).
+The distilled klein-4B variant is few-step (great for demo latency) and
+Apache 2.0. `DiffusionPipeline.from_pretrained` auto-resolves the Flux2
+pipeline class from the repo.
 """
 
 import modal
@@ -26,7 +27,7 @@ image = (
 )
 app = modal.App("cryptid-flux", image=image)
 
-FLUX_MODEL_ID = "black-forest-labs/FLUX.2-Klein"  # verify on the Hub
+FLUX_MODEL_ID = "black-forest-labs/FLUX.2-klein-4B"  # verified on the Hub 2026-06-10
 LORA_REPO = ""  # set to "you/cryptid-sketch-lora" after Day 2 training
 
 
@@ -60,7 +61,7 @@ class Flux:
         import io
 
         image = self.pipe(
-            body["prompt"],
+            prompt=body["prompt"],
             num_inference_steps=body.get("steps", 8),
             generator=self._generator(body.get("seed")),
         ).images[0]

@@ -13,9 +13,10 @@ Two steps:
        modal run modal_app/train_lora.py
 
 The result is pushed to HF as HF_LORA_REPO below — set it to your own profile.
-This wraps diffusers' official `train_dreambooth_lora_flux` example so we don't
-hand-roll a training loop. Verify the base model id and example script path
-against the diffusers version pinned in the image before the real run.
+This wraps diffusers' official `train_dreambooth_lora_flux2_klein` example
+(examples/dreambooth/README_flux2.md) so we don't hand-roll a training loop.
+The example uses fp8 training, which needs an fp8-capable GPU — hence L40S,
+not A10G (Ampere has no fp8).
 """
 
 import modal
@@ -24,7 +25,7 @@ import modal
 # prefix at inference time. Keep it rare/unique so it doesn't collide with
 # real tokens. Must match the trigger in prompts/flux_style_prefix.txt.
 TRIGGER = "cryptidsketch"
-BASE_MODEL_ID = "black-forest-labs/FLUX.2-Klein"  # verify on the Hub
+BASE_MODEL_ID = "black-forest-labs/FLUX.2-klein-4B"  # verified on the Hub 2026-06-10
 HF_LORA_REPO = "you/cryptid-sketch-lora"  # <-- change to your HF profile
 
 image = (
@@ -32,7 +33,6 @@ image = (
     .apt_install("git")
     .pip_install(
         "torch",
-        "diffusers",
         "transformers",
         "accelerate",
         "peft",
@@ -41,9 +41,10 @@ image = (
         "bitsandbytes",
         "huggingface_hub",
     )
-    # Pull the official LoRA training example into the image.
+    # The FLUX.2 klein example needs diffusers from source (per README_flux2.md).
     .run_commands(
         "git clone --depth 1 https://github.com/huggingface/diffusers /diffusers",
+        "pip install -e /diffusers",
         "pip install -r /diffusers/examples/dreambooth/requirements_flux.txt",
     )
 )
@@ -54,7 +55,7 @@ volume = modal.Volume.from_name("cryptid-style-refs", create_if_missing=True)
 
 
 @app.function(
-    gpu="A10G",
+    gpu="L40S",  # fp8 training needs Ada/Hopper; A10G (Ampere) can't do fp8
     timeout=60 * 90,
     volumes={"/data": volume},
     secrets=[modal.Secret.from_name("hf-token")],
@@ -70,13 +71,18 @@ def train():
 
     cmd = [
         "accelerate", "launch",
-        "/diffusers/examples/dreambooth/train_dreambooth_lora_flux.py",
+        "/diffusers/examples/dreambooth/train_dreambooth_lora_flux2_klein.py",
         f"--pretrained_model_name_or_path={BASE_MODEL_ID}",
         f"--instance_data_dir={instance_dir}",
         f"--output_dir={output_dir}",
         f"--instance_prompt=a {TRIGGER} naturalist field-guide sketch of a small creature",
-        "--mixed_precision=bf16",
-        "--resolution=768",
+        "--do_fp8_training",
+        "--gradient_checkpointing",
+        "--cache_latents",
+        "--use_8bit_adam",
+        "--optimizer=adamW",
+        "--guidance_scale=1",
+        "--resolution=1024",
         "--train_batch_size=1",
         "--gradient_accumulation_steps=4",
         "--learning_rate=1e-4",

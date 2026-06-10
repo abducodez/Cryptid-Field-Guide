@@ -26,10 +26,10 @@ Create the two secrets the deployments expect:
 modal secret create hf-token HF_TOKEN=hf_xxxxxxxx
 ```
 
-> **Gated models:** open the model pages on the Hub and click *Agree to access*
-> for `black-forest-labs/FLUX.2-Klein` and `openbmb/MiniCPM-V-4_6` **before**
-> deploying, or the first load 401s. Confirm those exact repo ids on the Hub —
-> they are best-guess strings in `config.py` / `flux_service.py`.
+> **Model access:** both `black-forest-labs/FLUX.2-klein-4B` and
+> `openbmb/MiniCPM-V-4.6` are Apache 2.0 (repo ids verified 2026-06-10). If
+> either page shows a gate, click *Agree to access* **before** deploying, or
+> the first load 401s.
 
 ---
 

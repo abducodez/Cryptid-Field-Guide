@@ -14,8 +14,8 @@ PROMPTS = ROOT / "prompts"
 ASSETS = ROOT / "assets"
 
 # --- Models ----------------------------------------------------------------
-# NOTE: verify the exact repo id on the HF Hub before Day 1 is over.
-VISION_MODEL_ID = os.getenv("VISION_MODEL_ID", "openbmb/MiniCPM-V-4_6")
+# Verified on the Hub 2026-06-10: 4.6 uses a dot, unlike 4_5's underscore.
+VISION_MODEL_ID = os.getenv("VISION_MODEL_ID", "openbmb/MiniCPM-V-4.6")
 
 # --- Modal image endpoint --------------------------------------------------
 # Set this in the Space's secrets after `modal deploy`. Empty => illustrate.py
